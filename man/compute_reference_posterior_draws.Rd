@@ -5,12 +5,16 @@
 \alias{compute_reference_posterior_draws}
 \title{Compute a Reference Posteriors for a reference posterior info object}
 \usage{
-compute_reference_posterior_draws(rpi, pdb = pdb_default())
+compute_reference_posterior_draws(rpi, pdb = pdb_default(), include = NULL)
 }
 \arguments{
 \item{rpi}{a [reference_posterior_info] object.}
 
 \item{pdb}{a [pdb] object.}
+
+\item{include}{Names of extra variables to keep, such as transformed
+parameters or generated quantities. The variables named in the
+posterior's \code{dimensions} are always kept.}
 }
 \description{
 Compute a Reference Posteriors for a reference posterior info object

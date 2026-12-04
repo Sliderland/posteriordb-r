@@ -3,7 +3,7 @@
 %   R/compute_reference_posterior_draws_stan_sampling.R
 \name{posterior_dimension_names}
 \alias{posterior_dimension_names}
-\title{Construct dimension names from a posterior dimension list}
+\title{Get the variable names from a posterior dimension list}
 \usage{
 posterior_dimension_names(x)
 }
@@ -11,5 +11,8 @@ posterior_dimension_names(x)
 \item{x}{a dimensions slot from a [pdb_posterior]}
 }
 \description{
-Construct dimension names from a posterior dimension list
+Each entry of the dimensions list is the number of unconstrained
+coordinates of one variable in the Stan \code{parameters} block, so a
+\code{simplex[K]} has \code{K - 1}. The counts are not used to build indexed names
+such as \code{theta[1]}: draws are selected by these base names instead.
 }

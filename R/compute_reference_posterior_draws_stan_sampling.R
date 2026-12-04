@@ -2,13 +2,16 @@
 #'
 #' @param rpi a [reference_posterior_info] object.
 #' @param pdb a [pdb] object.
+#' @param include Names of extra variables to keep, such as transformed
+#'   parameters or generated quantities. The variables named in the
+#'   posterior's `dimensions` are always kept.
 #'
 #' @export
-compute_reference_posterior_draws <- function(rpi, pdb = pdb_default()){
+compute_reference_posterior_draws <- function(rpi, pdb = pdb_default(), include = NULL){
   checkmate::assert_class(pdb, "pdb")
   assert_reference_posterior_info(x = rpi)
   if(rpi$inference$method == "stan_sampling"){
-    rp <- compute_reference_posterior_draws_stan_sampling(rpi, pdb)
+    rp <- compute_reference_posterior_draws_stan_sampling(rpi, pdb, include = include)
   } else {
     stop("Currently not implemented")
   }
@@ -19,12 +22,14 @@ compute_reference_posterior_draws <- function(rpi, pdb = pdb_default()){
 #'
 #' @param rpi a [reference_posterior_info] object.
 #' @param pdb a [pdb] object.
+#' @inheritParams compute_reference_posterior_draws
 #'
-compute_reference_posterior_draws_stan_sampling <- function(rpi, pdb){
+compute_reference_posterior_draws_stan_sampling <- function(rpi, pdb, include = NULL){
   checkmate::assert_class(pdb, "pdb")
   assert_reference_posterior_info(x = rpi)
+  checkmate::assert_character(include, any.missing = FALSE, null.ok = TRUE)
   po <- posterior(rpi$name, pdb = pdb)
-  pdn <- posterior_dimension_names(x = po$dimensions)
+  pdn <- union(posterior_dimension_names(x = po$dimensions), include)
 
   # Add versions
   rpi$versions <- pdb_stan_sampling_versions()
@@ -63,7 +68,8 @@ as.reference_posterior_draws.stanfit <- function(x, info, pdb = pdb_default(), .
 #' The function extracts and computes the relevant diagnostics
 #'
 #' @param x a [stanfit] object.
-#' @param keep_dimensions a regular expression to choose dimensions to keep
+#' @param keep_dimensions base names of the variables to keep, such as
+#'   `"theta"` for `theta[1]`, `theta[2]`, ...
 #'
 #' @keywords internal
 #' @noRd
@@ -73,9 +79,10 @@ compute_stan_sampling_diagnostics <- function(x, keep_dimensions ){
   d <- list()
   pd <- posterior::as_draws(x)
   pds <- posterior::summarise_draws(pd)
-  checkmate::assert_subset(keep_dimensions, pds$variable)
+  base_names <- sub("\\[.*$", "", pds$variable)
+  checkmate::assert_subset(keep_dimensions, base_names)
 
-  keep_idx <- pds$variable %in% keep_dimensions
+  keep_idx <- base_names %in% keep_dimensions
 
 
   # diagnostic_information
@@ -107,23 +114,19 @@ compute_stan_sampling_diagnostics <- function(x, keep_dimensions ){
 }
 
 
-#' Construct dimension names from a posterior dimension list
+#' Get the variable names from a posterior dimension list
+#'
+#' Each entry of the dimensions list is the number of unconstrained
+#' coordinates of one variable in the Stan `parameters` block, so a
+#' `simplex[K]` has `K - 1`. The counts are not used to build indexed names
+#' such as `theta[1]`: draws are selected by these base names instead.
 #'
 #' @param x a dimensions slot from a [pdb_posterior]
 posterior_dimension_names <- function(x){
-  checkmate::assert_list(x)
-  checkmate::assert_named(x)
-  for(i in seq_along(x)) checkmate::assert_int(x[[i]])
-
-  dn <- list()
-  for(i in seq_along(x)){
-    if(x[[i]] > 1L){
-      dn[[i]] <- paste0(names(x)[i], "[", 1:x[[i]], "]")
-    } else {
-      dn[[i]] <- names(x)[i]
-    }
-  }
-  return(unlist(dn))
+  checkmate::assert_list(x, min.len = 1)
+  checkmate::assert_named(x, type = "unique")
+  for(i in seq_along(x)) checkmate::assert_int(x[[i]], lower = 1)
+  names(x)
 }
 
 #' Extract relevant stan versions

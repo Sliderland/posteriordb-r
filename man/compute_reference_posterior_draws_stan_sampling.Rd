@@ -5,12 +5,16 @@
 \alias{compute_reference_posterior_draws_stan_sampling}
 \title{Compute a Reference Posteriors using Rstan}
 \usage{
-compute_reference_posterior_draws_stan_sampling(rpi, pdb)
+compute_reference_posterior_draws_stan_sampling(rpi, pdb, include = NULL)
 }
 \arguments{
 \item{rpi}{a [reference_posterior_info] object.}
 
 \item{pdb}{a [pdb] object.}
+
+\item{include}{Names of extra variables to keep, such as transformed
+parameters or generated quantities. The variables named in the
+posterior's \code{dimensions} are always kept.}
 }
 \description{
 Compute a Reference Posteriors using Rstan
