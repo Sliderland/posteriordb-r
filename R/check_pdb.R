@@ -111,8 +111,24 @@ check_pdb_read_reference_posterior_draws <- function(posterior_list){
   for (i in seq_along(pl)) {
     if(is.null(pl[[i]]$reference_posterior_name)) next
     rp <- reference_posterior_draws(x = pl[[i]])
+    check_reference_draws_have_dimensions(pl[[i]], rp)
     pdb_cache_rm(rp, pl$pdb[[i]])
   }
+}
+
+#' Check that the reference draws hold every variable in the dimensions
+#'
+#' @param po a [pdb_posterior] object.
+#' @param rp the [pdb_reference_posterior_draws] of `po`.
+#' @noRd
+check_reference_draws_have_dimensions <- function(po, rp) {
+  draw_variables <- unique(sub("\\[.*$", "", posterior::variables(rp)))
+  missing_variables <- setdiff(names(po$dimensions), draw_variables)
+  if (length(missing_variables) > 0) {
+    stop("The reference draws of '", po$name, "' have no draws of: ",
+         paste(missing_variables, collapse = ", "), call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 
