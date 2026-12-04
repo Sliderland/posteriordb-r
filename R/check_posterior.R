@@ -36,6 +36,9 @@ check_pdb_posterior <- function(po, run_stan_code_checks = TRUE, verbose = TRUE)
 
     check_pdb_posterior_run_stan(po)
     if(verbose) message("- Stan can be run for the posterior.")
+
+    check_posterior_dimensions(po)
+    if(verbose) message("- The dimensions match the Stan model.")
   }
 
   if(verbose) message("\nPosterior is ok.\n")
